@@ -81,6 +81,7 @@ st.sidebar.markdown(""" <h5 style="color:#FFFFFF; padding:0px;">&nbsp;&nbsp;&nbs
 
 
 
+
 canvas_result = st_canvas(
     fill_color="#00000000",
     stroke_width=10,
@@ -90,7 +91,9 @@ canvas_result = st_canvas(
     height=320,
     drawing_mode="freedraw",
     key="canvas",
+    return_image_data=True
 )
+
 
 if st.button("Predict"):
 
