@@ -82,38 +82,43 @@ st.sidebar.markdown(""" <h5 style="color:#FFFFFF; padding:0px;">&nbsp;&nbsp;&nbs
 
 
 canvas_result = st_canvas(
-
-
-    fill_color = "#00000000",  # Canvas background color -> black
-    stroke_width = 10,
-    stroke_color ="#FFFFFF",  # Stroke color -> white
-    background_color ="#000000",
-    width = 320,
-    height = 320,
-    drawing_mode = "freedraw",
-    key = "canvas",
+    fill_color="#00000000",
+    stroke_width=10,
+    stroke_color="#FFFFFF",
+    background_color="#000000",
+    width=320,
+    height=320,
+    drawing_mode="freedraw",
+    key="canvas",
 )
 
 if st.button("Predict"):
 
-    # Convert the canvas image to a numpy array
-    img = canvas_result.image_data.astype(np.uint8)
+    if canvas_result.image_data is None:
+        st.warning("Please draw a digit first.")
 
-    #Convert image to greyscale
-    grey_img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    else:
+        # Convert canvas image to NumPy array
+        img = canvas_result.image_data.astype(np.uint8)
 
-    # Resize the image to 28x28 pixels
-    grey_img = cv2.resize(grey_img, (28, 28))    
+        # Convert image to grayscale
+        grey_img = cv2.cvtColor(img, cv2.COLOR_RGBA2GRAY)
 
-    # Normalize the pixel values to be between 0 and 1
-    grey_img = grey_img / 255.0
+        # Resize image to 28x28
+        grey_img = cv2.resize(grey_img, (28, 28))
 
-    # Reshape the image to match the input shape of the model
-    grey_img = grey_img.reshape(1,784)
+        # Normalize pixel values
+        grey_img = grey_img / 255.0
 
-    result = model.predict(grey_img)    # Predict the digit using the pre-trained model
+        # Reshape image
+        grey_img = grey_img.reshape(1, 784)
 
-    index = np.argmax(result)   # Get the index of the highest probability digit
+        # Predict digit
+        result = model.predict(grey_img)
+
+        index = np.argmax(result)
+
+        st.success(f"Predicted Digit: {index}")
 
     st.divider()
     
